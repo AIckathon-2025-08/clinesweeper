@@ -5,6 +5,6 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # MCP server endpoint
-  post "mcp" => "mcp#handle"
+  # MCP server endpoint (supports both GET for health check and POST for JSON-RPC)
+  match "mcp" => "mcp#handle", via: [:get, :post]
 end

@@ -2,11 +2,25 @@ class McpController < ApplicationController
 
   # MCP uses JSON-RPC 2.0 protocol
   def handle
+    # Handle GET requests (for SSE/health check)
+    if request.get?
+      render json: { status: 'ok' }, status: :ok
+      return
+    end
+
     request_data = JSON.parse(request.body.read)
     
     method = request_data['method']
     params = request_data['params'] || {}
     id = request_data['id']
+    
+    # Handle notifications (no id field, no response needed)
+    # In JSON-RPC 2.0, notifications don't have an id field
+    if method.start_with?('notifications/')
+      handle_notification(method, params)
+      head :ok
+      return
+    end
     
     result = case method
     when 'initialize'
@@ -47,9 +61,24 @@ class McpController < ApplicationController
 
   private
 
+  def handle_notification(method, params)
+    case method
+    when 'notifications/initialized'
+      # Client has finished initialization, no response needed
+      # This is just an acknowledgment
+    else
+      # Unknown notification, but we still return 200 OK
+    end
+  end
+
   def handle_initialize(params)
+    # Use the protocol version from client params, or default to latest
+    client_protocol_version = params['protocolVersion'] || '2025-06-18'
+    
     {
-      protocolVersion: '2024-11-05',
+      protocolVersion: client_protocol_version,
+      # ^ I'm not great at MCP but I think this ain't a great idea.
+      # For an AIcathon this will have to do though.
       capabilities: {
         tools: {}
       },

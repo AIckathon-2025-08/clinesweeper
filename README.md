@@ -1,109 +1,64 @@
-# Clinesweeper MCP Server
+# Clinesweeper MCP
 
-A simple Model Context Protocol (MCP) server built with Ruby on Rails that provides a tool to add two numbers.
+A Minesweeper game server that lets your Claude AI play Minesweeper via the Model Context Protocol (MCP).
 
-## Setup
+## Purpose
 
-1. Install dependencies:
-```bash
-bundle install
-```
+This project allows Claude (or other MCP-compatible AI assistants) to play Minesweeper. The AI makes moves through the MCP interface, and you can watch the game progress in real-time on the web frontend.
 
-2. Start the Rails server:
-```bash
-rails server
-```
+## Running the Server
 
-The server will run on `http://localhost:3000` by default.
+### Prerequisites
 
-## MCP Endpoint
+- Docker or Podman installed
+- Port 3100 available
 
-The MCP server is available at: `POST /mcp`
+### Quick Start
 
-## Usage
+1. Build and run the container:
+   ```bash
+   ./deploy.sh
+   ```
 
-The server implements the MCP protocol using JSON-RPC 2.0. Here are the available methods:
+2. The server will be available at `http://localhost:3100`
 
-### 1. Initialize
+The `deploy.sh` script automatically detects whether you have Docker or Podman installed and uses the appropriate tool.
 
-Initialize the MCP connection:
+## MCP Configuration
 
-```bash
-curl -X POST http://localhost:3000/mcp \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "initialize",
-    "params": {}
-  }'
-```
+To connect Claude to Clinesweeper, you need to configure the MCP server in your Claude client.
 
-### 2. List Tools
+### For Cursor
 
-Get a list of available tools:
+Edit `~/.cursor/mcp.json` and add:
 
-```bash
-curl -X POST http://localhost:3000/mcp \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 2,
-    "method": "tools/list",
-    "params": {}
-  }'
-```
-
-### 3. Call Tool (add_numbers)
-
-Add two numbers:
-
-```bash
-curl -X POST http://localhost:3000/mcp \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 3,
-    "method": "tools/call",
-    "params": {
-      "name": "add_numbers",
-      "arguments": {
-        "a": 5,
-        "b": 10
-      }
-    }
-  }'
-```
-
-Expected response:
 ```json
 {
-  "jsonrpc": "2.0",
-  "id": 3,
-  "result": {
-    "content": [
-      {
-        "type": "text",
-        "text": "15.0"
+  "mcpServers": {
+    "clinesweeper": {
+      "url": "http://localhost:3100/mcp",
+      "transport": {
+        "type": "streamable-http"
       }
-    ]
+    }
   }
 }
 ```
 
-## Available Tools
+### For Claude Desktop
 
-### add_numbers
+**macOS:** Edit `~/Library/Application Support/Claude/claude_desktop_config.json`
 
-Adds two numbers together.
+**Windows:** Edit `%APPDATA%\Claude\claude_desktop_config.json`
 
-**Parameters:**
-- `a` (number, required): The first number to add
-- `b` (number, required): The second number to add
+Add the same configuration as above.
 
-**Returns:**
-- A text content object containing the sum of the two numbers
+After updating the config, restart your Claude client to connect to the MCP server.
 
-## Ruby Version
+## How It Works
 
-This project uses Ruby 3.4.3 (as specified in `.ruby-version`).
+- **Backend**: Rails API server that implements the Minesweeper game logic and exposes it via MCP (JSON-RPC 2.0)
+- **Frontend**: Real-time web interface that displays the current game state via WebSockets
+- **Gameplay**: The AI assistant (Claude) plays the game by making moves through MCP tool calls. The frontend is **read-only** and only displays the current state—you watch, Claude plays!
+
+The frontend updates in real-time as the AI makes moves, so you can follow along with the game as it progresses.

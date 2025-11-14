@@ -180,8 +180,8 @@ class MinesweeperGame
       return 'X'
     end
     
-    # If game over, show all mines as '!' (except the exploded one)
-    if @game_over && is_mine && !@revealed.include?(coord)
+    # If game over or won, show all mines as '!' (except the exploded one)
+    if (@game_over || @won) && is_mine && !@revealed.include?(coord)
       return '!'
     end
     

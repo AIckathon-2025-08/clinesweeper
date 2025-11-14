@@ -5,6 +5,13 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Mount ActionCable
+  mount ActionCable.server => '/cable'
+
   # MCP server endpoint (supports both GET for health check and POST for JSON-RPC)
   match "mcp" => "mcp#handle", via: [:get, :post]
+
+  # Minesweeper frontend
+  root "minesweeper#index"
+  get "minesweeper/state" => "minesweeper#state"
 end

@@ -1,6 +1,14 @@
 class McpController < ApplicationController
+  # Skip CSRF verification for MCP endpoint (external API)
+  skip_before_action :verify_authenticity_token
+
   # Global game state (single game at a time, no persistence)
   @@current_game = nil
+
+  # Class method to access current game from other controllers
+  def self.current_game
+    @@current_game
+  end
 
   # MCP uses JSON-RPC 2.0 protocol
   def handle
@@ -195,6 +203,9 @@ class McpController < ApplicationController
     # Start new game (replaces any existing game)
     @@current_game = MinesweeperGame.new(width, height, mines)
     
+    # Broadcast game state update via ActionCable
+    broadcast_game_update
+    
     {
       content: [
         {
@@ -268,6 +279,9 @@ class McpController < ApplicationController
     field_output = "#{result[:field]}\n\n#{format_game_state(result[:state])}"
     Rails.logger.info "Minesweeper move: #{action} at #{row_str}#{col}\n#{field_output}"
     
+    # Broadcast game state update via ActionCable
+    broadcast_game_update
+    
     {
       content: [
         {
@@ -299,6 +313,15 @@ class McpController < ApplicationController
     end
     
     lines.join("\n")
+  end
+
+  def broadcast_game_update
+    return unless @@current_game
+    
+    ActionCable.server.broadcast('minesweeper_game', {
+      field: @@current_game.render_field,
+      state: @@current_game.game_state_info
+    })
   end
 end
 

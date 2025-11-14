@@ -83,4 +83,15 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
+  # Allow ActionCable connections from localhost (for containerized deployments)
+  config.action_cable.allowed_request_origins = [
+    /http:\/\/localhost/,
+    /http:\/\/127\.0\.0\.1/,
+    /http:\/\/0\.0\.0\.0/
+  ]
+  
+  # Disable request forgery protection for ActionCable in containerized environments
+  # (WebSocket connections don't use CSRF tokens)
+  config.action_cable.disable_request_forgery_protection = true
 end

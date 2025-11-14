@@ -9,6 +9,20 @@ fi
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
+  # Load solid_cable schema for the cable database if it doesn't exist
+  if [ -f db/cable_schema.rb ]; then
+    ./bin/rails runner "
+      # Connect to the cable database
+      cable_config = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env, name: 'cable')
+      if cable_config
+        ActiveRecord::Base.establish_connection(cable_config.configuration_hash)
+        unless ActiveRecord::Base.connection.table_exists?('solid_cable_messages')
+          load 'db/cable_schema.rb'
+        end
+        ActiveRecord::Base.establish_connection(:primary) # Restore primary connection
+      end
+    "
+  fi
 fi
 
 exec "${@}"

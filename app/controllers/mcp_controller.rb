@@ -93,7 +93,7 @@ class McpController < ApplicationController
         tools: {}
       },
       serverInfo: {
-        name: 'claudesweeper-mcp',
+        name: 'clinesweeper-mcp',
         version: '1.0.0'
       }
     }

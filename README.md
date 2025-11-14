@@ -1,4 +1,4 @@
-# Claudesweeper MCP Server
+# Clinesweeper MCP Server
 
 A simple Model Context Protocol (MCP) server built with Ruby on Rails that provides a tool to add two numbers.
 

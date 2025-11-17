@@ -62,3 +62,8 @@ After updating the config, restart your Claude client to connect to the MCP serv
 - **Gameplay**: The AI assistant (Claude) plays the game by making moves through MCP tool calls. The frontend is **read-only** and only displays the current state—you watch, Claude plays!
 
 The frontend updates in real-time as the AI makes moves, so you can follow along with the game as it progresses.
+
+## Screenshots & Demo
+
+- ![Live Minesweeper board](screenshot.png)
+- Watch the gameplay demo on [Google Drive](https://drive.google.com/file/d/1T5Iul8kFiZzjgEhs-XKUMAr4rkudE8EQ/view?usp=sharing).
